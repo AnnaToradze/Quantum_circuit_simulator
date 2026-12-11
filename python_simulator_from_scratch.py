@@ -288,65 +288,103 @@ def QFT(n_qubits):
           #exhange edge match qubits
           circuit.append(("SWAP",[i, n_qubits-i-1],[]))
      return circuit
+def verify_res(real, ours, circ):
+     max_error=np.max(np.abs(real-ours)) #calculates maximum error
+     if max_error>=1e-10:
+          print("test failed for:", circ)
+          print("max_error was equal to", max_error)
+     else:
+               print("test passed for:", circ)
+               print("max_error was equal to", max_error)
                                    
 if __name__=="__main__":
-     #simulate GHZ circuit
-     q=QuantumState(3)
-     circuit=[
-          ("H", [0], []),
-          ("CNOT", [0, 1], []),
-          ("CNOT", [1, 2], [])
-     ]
-     initialize_circuit(q,circuit)
-     print("GHZ circuit")
-     for j,amp in enumerate(q.state): #returns both index and a value in an array, amp is amplitude here
-          basis=format(j,'0{}b'.format(q.n))
-          print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
-     print("\n")
-     #simulate arithmatuc halF adder
-     #A half adder adds two single binary digits, A and B, and produces two outputs
-     #sum is the result binary addition
-     #carry indicates whether aer addition a number carries onto next position
-     q2=QuantumState(3)
-     q=QuantumState(3)
-     circuit2=[
+        #simulate GHZ circuit
+        q=QuantumState(3)
+        circuit=[
+            ("H", [0], []),
+            ("CNOT", [0, 1], []),
+            ("CNOT", [1, 2], [])
+        ]
+        initialize_circuit(q,circuit)
+        print("GHZ circuit")
+        for j,amp in enumerate(q.state): #returns both index and a value in an array, amp is amplitude here
+            basis=format(j,'0{}b'.format(q.n))
+            print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
+        print("\n")
+        #simulate arithmatuc halF adder
+        #A half adder adds two single binary digits, A and B, and produces two outputs
+        #sum is the result binary addition
+        #carry indicates whether aer addition a number carries onto next position
+        q2=QuantumState(3)
+        circuit2=[
+                ("X", [0], []),
+                ("X", [1], []),
+                ("Toffoli", [0, 1, 2], []),
+                ("CNOT", [0, 1], [])
+            ]
+        initialize_circuit(q2,circuit2)
+        print("Arithmatic HalF adder")
+        for j,amp in enumerate(q2.state): #returns both index and a value in an array, amp is amplitude here
+                basis=format(j,'0{}b'.format(q2.n))
+                print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
+        print("\n")
+        #2 qubit Quantum Fourier TransForm
+        q3=QuantumState(2)
+        circuit3=[
             ("X", [0], []),
-            ("X", [1], []),
-            ("Toffoli", [0, 1, 2], []),
-            ("CNOT", [0, 1], [])
-          ]
-     initialize_circuit(q2,circuit2)
-     print("Arithmatic HalF adder")
-     for j,amp in enumerate(q2.state): #returns both index and a value in an array, amp is amplitude here
-            basis=format(j,'0{}b'.format(q2.n))
-            print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
-     print("\n")
-    #2 qubit Quantum Fourier TransForm
-     q3=QuantumState(2)
-     circuit3=[
-        ("X", [0], []),
-        ("H", [1], []),
-        ("ControlledPhase", [0, 1], [np.pi/2]),
-        ("H", [0], []),
-        ("SWAP", [0, 1], [])
-              ]
-     initialize_circuit(q3,circuit3)
-     print("Quantum Fourier TransForm")
-     for j,amp in enumerate(q3.state): #returns both index and a value in an array, amp is amplitude here
-            basis=format(j,'0{}b'.format(q3.n))
-            print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
-     print("\n")
-     q4=QuantumState(3)
-     q4.apply_gate(X,targets=[0])
-     circuit4=QFT(q4.n)
-     initialize_circuit(q4,circuit4)
-     print("General QFT:")
-     for j,amp in enumerate(q4.state): #returns both index and a value in an array, amp is amplitude here
-                 basis=format(j,'0{}b'.format(q4.n))
-                 print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
+            ("H", [1], []),
+            ("ControlledPhase", [0, 1], [np.pi/2]),
+            ("H", [0], []),
+            ("SWAP", [0, 1], [])
+                ]
+        initialize_circuit(q3,circuit3)
+        print("Quantum Fourier TransForm")
+        for j,amp in enumerate(q3.state): #returns both index and a value in an array, amp is amplitude here
+                basis=format(j,'0{}b'.format(q3.n))
+                print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
+        print("\n")
+        q4=QuantumState(3)
+        q4.apply_gate(X,targets=[0])
+        circuit4=QFT(q4.n)
+        initialize_circuit(q4,circuit4)
+        print("General QFT:")
+        for j,amp in enumerate(q4.state): #returns both index and a value in an array, amp is amplitude here
+                    basis=format(j,'0{}b'.format(q4.n))
+                    print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
+        print("\n")
+        q5=QuantumState(2)
+        circuit5=[("H",[0],[]), ("CNOT",[0,1],[])]
 
+        initialize_circuit(q5,circuit5)
+        print("BELL:")
+        for j,amp in enumerate(q5.state): #returns both index and a value in an array, amp is amplitude here
+                    basis=format(j,'0{}b'.format(q5.n))
+                    print(f"|{basis}>:amplitude={amp:.4f},prob={abs(amp)**2:.4f}")
+        
+        print("\n")
+        print("\n")
+        expected_ghz=(1/np.sqrt(2))*np.array([1,0,0,0,0,0,0,1], dtype=np.complex128)
+        verify_res(expected_ghz, q.state, "GHZ")
 
+        print("\n")
+        print("\n")
+        expected_adder=np.array([0,0,0,0,0,1,0,0], dtype=np.complex128)
+        verify_res(expected_adder, q2.state, "HalF adder")
 
+        print("\n")
+        print("\n")
+        expected_QFT=(1/2)*np.array([1,1j,-1,-1j], dtype=np.complex128)
+        verify_res(expected_QFT, q3.state, "2 bit QFT")
+
+        print("\n")
+        print("\n")
+        expected_general_QFT=np.array([1/np.sqrt(8),0.25+0.25j,1j/np.sqrt(8),-0.25+0.25j,-1/np.sqrt(8),-0.25-0.25j,-1j/np.sqrt(8),0.25-0.25j], dtype=np.complex128)
+        verify_res(expected_general_QFT, q4.state, "general QFT")
+
+        print("\n")
+        print("\n")
+        expected_bell=(1/np.sqrt(2))*np.array([1,0,0,1], dtype=np.complex128)
+        verify_res(expected_bell, q5.state, "BELL")
 
  #q.apply_gate(H, targets=[0])
  #apply_cnot(q, control=0, target=1)
